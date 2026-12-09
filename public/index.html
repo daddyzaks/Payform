@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Payment Details</title>
+<style>
+:root{--bg:#f6f7f4;--card:#fff;--text:#1d2a22;--mute:#5f6b63;--line:#d9ded8;--accent:#1f7a4d;--onaccent:#fff;--err:#b3261e;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#121715;--card:#1b221e;--text:#e8efe9;--mute:#9aa79e;--line:#2d3832;--accent:#4cc38a;--onaccent:#0b1a12;--err:#f2867f;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,sans-serif;line-height:1.5}
+main{max-width:480px;margin:0 auto;padding:20px 16px 40px}h1{font-size:1.4rem}p{color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+label{display:block;font-weight:600;font-size:.9rem;margin:12px 0 4px}
+input,select{width:100%;padding:11px;font-size:1rem;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text)}
+button{margin-top:16px;width:100%;padding:12px;font-size:1rem;font-weight:600;border:0;border-radius:8px;background:var(--accent);color:var(--onaccent);cursor:pointer}
+#msg{margin-top:12px;font-size:.9rem}.err{color:var(--err)}.ok{color:var(--accent)}
+</style></head><body><main>
+<h1>Payment Details</h1>
+<p>Enter your bank details so you can receive your payment.</p>
+<div class="card">
+<label for="name">Full name (as on your bank account)</label><input id="name" autocomplete="name">
+<label for="bank">Bank</label><select id="bank"></select>
+<label for="acct">Account number (10 digits)</label><input id="acct" inputmode="numeric" maxlength="10" autocomplete="off">
+<label for="phone">Phone number</label><input id="phone" inputmode="tel" autocomplete="tel">
+<button id="go" type="button">Submit details</button><div id="msg"></div>
+</div></main>
+<script>
+const $=id=>document.getElementById(id);
+["Access Bank","Citibank","Ecobank","Fidelity Bank","First Bank","FCMB","GTBank","Heritage Bank","Keystone Bank","Kuda","Moniepoint","OPay","PalmPay","Polaris Bank","Providus Bank","Stanbic IBTC","Standard Chartered","Sterling Bank","Union Bank","UBA","Unity Bank","Wema Bank","Zenith Bank","Other"]
+ .forEach((b,i)=>{if(!i)$("bank").add(new Option("Select your bank",""));$("bank").add(new Option(b,b));});
+$("go").onclick=async()=>{
+  const m=$("msg");m.className="err";m.textContent="";$("go").disabled=true;
+  try{
+    const r=await fetch("/api/submit",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({name:$("name").value,bank:$("bank").value,acct:$("acct").value,phone:$("phone").value})});
+    const j=await r.json();
+    if(j.ok){m.className="ok";m.textContent="Thank you! Your details have been saved.";}
+    else m.textContent=j.error||"Something went wrong.";
+  }catch(e){m.textContent="Network error. Please try again.";}
+  $("go").disabled=false;
+};
+</script></body></html>
